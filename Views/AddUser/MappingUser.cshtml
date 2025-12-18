@@ -1,0 +1,219 @@
+@{
+    ViewData["Title"] = "Add User";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Add User";
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3 row">
+                    <div class="col-md-12 input-group">
+                        <label for="nrpId" class="col-md-2 col-form-label">NRP</label>
+                        <input class="form-control" type="text" id="nrpId" disabled>
+                        <button class="btn btn-primary" type="button" id="btn_employee" onclick="showPopup()"><i
+                                class="fa fa-search"></i></button>
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="profileID" class="col-md-2 col-form-label">Profile</label>
+                    <div class="col-md-10">
+                        @Html.DropDownList("profileID", (IEnumerable<SelectListItem>)ViewBag.profile, "[Select]", new {
+                        @class = "form-select" })
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="distrikId" class="col-md-2 col-form-label">Distrik</label>
+                    <div class="col-md-10">
+                        @Html.DropDownList("distrikId", (IEnumerable<SelectListItem>)ViewBag.distrik, "[Select]", new {
+                        @class = "form-select" })
+                    </div>
+                </div>
+                <div class="row justify-content-end">
+                    <div class="col-sm-12">
+                        <div>
+                            <button type="button" id="btnInsert" class="btn btn-primary w-md"
+                                onclick="insert()">Insert</button>
+                            <input type='button' class='btn' value='Back' onclick='back()' />
+                        </div>
+                    </div>
+                </div>
+                <div id="wnd_findUser">
+                    <div id="grid"></div>
+                </div>
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+@section Scripts{
+    <script>
+        var wnd_findUser;
+
+        wnd_findUser = $("#wnd_findUser").kendoWindow({
+            title: "Data Karyawan",
+            width: "80%",
+            height: "80%",
+            modal: true,
+            visible: false,
+            draggable: true,
+            actions: [
+                "Minimize",
+                "Close"
+            ],
+            pinned: true
+        }).data("kendoWindow");
+
+        function back() {
+            window.location = $("#urlPath").val() + "/AddUser";
+        }
+
+        function distrkChange(e) {
+            $("#btnInsert").attr("disabled", ($(e).val() == ""));
+        }
+
+        function profileChange(e) {
+            var idProfil = $(e).val();
+            var param = "";
+            param += "sProfile=" + idProfil;
+
+            $.ajax({
+                type: "GET",
+                url: $("#urlPath").val() + "/AddUser/getDistrikDesc?" + param,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    $("#distrikId").empty();
+                    if (data.data.length != 1) {
+                        $('#distrikId').append('<option value="">[Select]</option>');
+                        $("#btnInsert").attr("disabled", true);
+                    } else {
+                        $("#btnInsert").attr("disabled", false);
+                    }
+                    $.each(data.data, function (key, r) {
+                        $('#distrikId').append('<option value="' + r.value + '">' + r.text + '</option>');
+                    });
+                }
+            });
+        }
+
+        function insert() {
+            var nrp = $("#nrpId").val(),
+                gp = $("#profileID").val(),
+                distrik = $("#distrikId").val();
+
+            if (nrp.trim() == '') {
+                Swal.fire("Error!", "NRP harus diisi.. !!", "error");
+                return false;
+            }
+            if (gp == '') {
+                Swal.fire("Error!", "Profile harus dipilih.. !!", "error");
+                return false;
+            }
+
+            $.ajax({
+                url: $("#urlPath").val() + "/AddUser/ajaxInsert",
+                data: { "nrp": nrp, "gp": gp, "distrik": distrik },
+                dataType: 'json',
+                type: "POST",
+                success: function (data) {
+                    if (data.status) {
+                        Swal.fire("Success!", data.message, "success");
+                        $("#nrpId").val('');
+                        $("#distrikId").val('');
+                        $("#profileID").val('');
+                    } else {
+                        Swal.fire("Error!", data.message, "error");
+                    }
+                }
+            });
+        }
+
+        function showPopup() {
+            wnd_findUser.center().open();
+            loadRecipient();
+        }
+
+        function loadRecipient() {
+            var grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/AddUser/AjaxReadEmployee",
+                            contentType: "application/json",
+                            type: "POST",
+                            cache: false
+                        },
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        }
+                    },
+                    pageSize: 15,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        total: "Total"
+                    }
+                },
+                height: "480px",
+                filterable: {
+                    extra: false,
+                    operators: {
+                        string: { contains: "Contains" }
+                    }
+                },
+                sortable: true,
+                pageable: true,
+                editable: "popup",
+                pageable: {
+                    refresh: true,
+                    buttonCount: 10,
+                    input: true,
+                    pageSizes: [10, 20, 50, 100, 1000, 100000],
+                    info: true,
+                    messages: {
+                    }
+                },
+                columns: [
+                    {
+                        title: 'Action', width: 100,
+                        command: [
+                            { click: SelectEmployee, text: 'Select' }
+                        ]
+                    }, {
+                        field: "NRP", title: "NRP", width: "100px"
+                    }, {
+                        field: "NAME", title: "Nama", width: "200px"
+                    }, {
+                        field: "DSTRCT_CODE", title: "Distrik", width: "100px"
+                    }, {
+                        field: "POS_TITLE", title: "Posisi", width: "200px"
+                    }, {
+                        field: "DEPT_CODE_DESC", title: "Dept", width: "200px"
+                    }
+                ],
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                }
+            });
+        }
+
+        function SelectEmployee(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+
+            wnd_findUser.close();
+            $("#nrpId").val(dataItem.NRP + "-" + dataItem.NAME);
+            $("#distrikId").val(dataItem.DSTRCT_CODE);
+        }
+    </script>
+}

@@ -1,0 +1,159 @@
+﻿@{
+    ViewData["Title"] = "APD";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "APD";
+}
+
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="sessName" name="sessName" value="@ViewBag.nama" />
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                
+                <div id="grid"></div>
+
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            loadGrid();
+        });
+
+
+        function loadGrid() {
+            $("#grid").empty();
+            var existingGrid = $('#grid').data('kendoGrid');
+            if (existingGrid) {
+                existingGrid.destroy();
+            }
+
+            grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/MApd/AjaxRead",
+                            contentType: "application/json",
+                            type: "POST",
+                        },
+                        create: {
+                            url: $("#urlPath").val() + "/MApd/AjaxInsert",
+                            contentType: "application/json",
+                            type: "POST",
+                            complete: function (e) {
+                                if (e.responseJSON.status) {
+                                    Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                }
+                                $("#grid").data("kendoGrid").dataSource.read();
+                            }
+                        },
+                        update: {
+                            url: $("#urlPath").val() + "/MApd/AjaxUpdate",
+                            contentType: "application/json",
+                            type: "POST",
+                            complete: function (e) {
+                                if (e.responseJSON.status) {
+                                    Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                }
+                                $("#grid").data("kendoGrid").dataSource.read();
+                            }
+                        },
+                        destroy: {
+                            url: $("#urlPath").val() + "/MApd/AjaxDelete",
+                            contentType: "application/json",
+                            type: "POST",
+                            complete: function (e) {
+                                if (e.responseJSON.status) {
+                                    Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                }
+                                $("#grid").data("kendoGrid").dataSource.read();
+                            }
+                        }, 
+
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        }
+                    },
+                    pageSize: 15,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        model: {
+                            id: "id",
+                            fields: {
+                                id: {type: "number"},
+                                id_apd: { type: "number" },
+                                name_apd: { type: "string" },
+                                code_apd: { type: "string" },
+                                harga: { type: "number" },
+                                desc: { type: "string" },
+                                created_by: { type: "string" },
+                                created_date: { type: "date" },
+                                modified_by: { type: "string" },
+                                modified_date: { type: "date" },
+                                is_delete: { type: "number" }
+                            }
+                        }
+                    }
+                },
+                @* height: 500, *@
+                filterable: true,
+                sortable: true,
+                pageable: true,
+                resizable: true,
+                editable: "inline",
+                pageable: {
+                    refresh: true,
+                    buttonCount: 10,
+                    input: true,
+                    pageSizes: [10, 20, 50, 100, 1000, 100000],
+                    info: true,
+                    messages: {
+                    }
+                },
+                toolbar: ["create"],
+                columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "25px"
+                    },
+                    {
+                        title: 'Action', width: "120px", command: ["destroy", "edit"]
+                    },
+                    { field: 'name_apd', title: 'Name', width: "80px" },
+                    { field: 'code_apd', title: 'Code', width: "80px" },
+                    { field: 'harga', title: 'Harga ($)', width: "80px" },
+                    { field: 'desc', title: 'Description', width: "80px" }
+                ],
+
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                },
+
+                dataBound: function (e) {
+                    var grid = $('#grid');
+                    var ds = e.sender._data;
+                }   
+            });
+        }
+
+
+    </script>
+}

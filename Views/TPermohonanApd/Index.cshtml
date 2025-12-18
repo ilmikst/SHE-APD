@@ -1,0 +1,634 @@
+﻿@{
+    ViewData["Title"] = "Permohonan APD";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Permohonan APD";
+
+}
+
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="sessName" name="sessName" value="@ViewBag.nama" />
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3 row">
+                    <label for="nrp" class="col-sm-2 col-form-label">NRP</label>
+                    <div class="col-sm-4">
+                        <input type="text" class="form-control" readonly id="nrp" placeholder="search nrp..">
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-success" id="btn_employee" onclick="showPopup()"><i class='bx bx-search' ></i></button>
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="employee_name" class="col-sm-2 col-form-label">NAMA</label>
+                    <div class="col-sm-5">
+                        <input type="text" class="form-control" readonly id="employee_name">
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="jabatan" class="col-sm-2 col-form-label">JABATAN</label>
+                    <div class="col-sm-5">
+                        <input type="text" class="form-control" readonly id="jabatan">
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="dept" class="col-sm-2 col-form-label">DEPARTMENT</label>
+                    <div class="col-sm-5">
+                        <input type="text" class="form-control" readonly id="dept">
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="company" class="col-sm-2 col-form-label">COMPANY</label>
+                    <div class="col-sm-5">
+                        <input type="text" class="form-control" readonly id="paygroup">
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="category" class="col-sm-2 col-form-label">CATEGORY</label>
+                    <div class="col-sm-5">
+                        <input type="text" class="form-control" readonly id="category">
+                        <input type="hidden" id="id_category">
+                    </div>
+                </div>
+                <div class="mb-3 mt-5 row">
+                    <label for="name_apd" class="col-sm-2 col-form-label">APD</label>
+                    <div class="col-sm-4">
+                        <input type="text" class="form-control" readonly id="name_apd" placeholder="search apd..">
+                        <input type="hidden" id="id_apd">
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" disabled class="btn btn-success" id="btn_nrp" onclick="showPopupApd()"><i class='bx bx-search' ></i></button>
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="code_apd" class="col-sm-2 col-form-label">APD CODE</label>
+                    <div class="col-sm-5">
+                        <input type="text" class="form-control" readonly id="code_apd">
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <div class="col offset-2">
+                        <button class="btn btn-primary" id="btn_checkApd" disabled>Check APD</button>
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <div class="col offset-2">
+                        <div id="note"></div>
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="keterangan" class="col-sm-2 col-form-label">KETERANGAN</label>
+                    <div class="col-sm-8">
+                        @foreach(var keterangan in ViewBag.keterangan)
+                        {
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="keterangan" id="keterangan" value="@keterangan">
+                            <label class="form-check-label">@keterangan</label>
+                        </div>
+                        }
+                    </div>
+                </div>
+                <div class="mt-2 row">
+                    <hr>
+                </div>
+                <div class="mb-3 row">
+                    <label for="harga" class="col-sm-2 col-form-label">HARGA ($)</label>
+                    <div class="col-sm-2">
+                        <input type="number" class="form-control" id="harga" value="0">
+                    </div>
+                    <div class="col-sm-1">
+                        <label for="kurs_dollar">Kurs Dollar (Rp)</label>
+                    </div>
+                    <div class="col-sm-2">
+                        <input type="number" class="form-control" id="kurs_dollar" value="@ViewBag.kursDollar.kurs">
+                    </div>
+                    <div class="col-sm-2 text-end">
+                        <label for="hargaRp">HARGA (Rp)</label>
+                    </div>
+                    <div class="col-sm-2">
+                        <input type="text" class="form-control" id="total_harga" readonly>
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="masa_pakai" class="col-sm-2 col-form-label">Masa Pakai</label>
+                    <div class="col-sm-2">
+                        <input type="number" class="form-control" id="masa_pakai" value="0">
+                    </div>
+                    <div class="col-1">
+                        <label for="lifetime_month">LIFETIME</label>
+                    </div>
+                    <div class="col-2">
+                        <input type="text" class="form-control" id="lifetime_month" readonly>
+                    </div>
+                    <div class="col-2 text-end">
+                        <label for="hargaPerBulan">HARGA / BULAN</label>
+                    </div>
+                    <div class="col-sm-2">
+                        <input type="text" class="form-control" id="hargaPerBulan" readonly>
+                    </div>
+                </div>
+                
+                <div class="mb-3 row">
+                    <div class="col-2 offset-7 text-end">
+                        <label for="beban_potongan">BEBAN POTONGAN</label>
+                    </div>
+                     <div class="col-sm-2">
+                        <input type="text" class="form-control" id="potongan">
+                        <input type="hidden" id="beban_potongan">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="offset-9 col-2">
+                        <label for="kurs_dollar"><button type="button" id="btn_calculate" class="btn btn-primary"><i class='bx bx-calculator'></i> Calculate</button></label>
+                    </div>
+                </div>
+                <div class="mb-4 row">
+                    <hr>
+                </div>
+                <div class="mb-3 row">
+                    <label for="size" class="col-sm-2 col-form-label">SIZE</label>
+                    <div class="col-sm-8">
+                        @foreach  (var size in ViewBag.size)
+                        {
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="size" id="size" value="@size.size">
+                            <label class="form-check-label">@size.size</label>
+                        </div>
+
+                        }                            
+                    </div>
+                </div>
+                <div class="mb-3 row">
+                    <label for="color" class="col-sm-2 col-form-label">COLOR</label>
+                    <div class="col-sm-8">
+                        @foreach( var color in ViewBag.color)
+                        {
+                            <div>
+                                <input class="form-check-input form-check-inline" type="radio" name="color" value="@color">
+                                <label class="form-check-label">@color</label>
+                            </div>                            
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-3 MT-5 row">
+                    <label for="desc" class="col-sm-2 col-form-label">DESCRIPTION PERMOHONAN</label>
+                    <div class="col-sm-5">
+                        <textarea class="form-control" id="desc" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="mb-3 MT-5 row">
+                    <label for="date" class="col-sm-2 col-form-label">TANGGAL</label>
+                    <div class="col-sm-5">
+                        <input type="date" id="date" class="form-control" required>
+                    </div>
+                </div>
+
+
+                <div class="row">
+                    <div class="text-end">
+                        <button type="button" class="btn btn-primary" id="btn_submit" disabled>Submit</button>
+                    </div>
+                </div>
+
+
+                <div id="wnd_addUser">
+                    <div id="gridUser"></div>
+                </div>
+                <div id="wnd_searchApd">
+                    <div id="gridApd"></div>
+                </div>
+
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+
+    <div class="col-md-4">
+        <img src="/assets/images/internal_memo_apd.jpg" alt="" class="img-thumbnail">
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+
+
+@section Scripts{
+    <script>
+
+        var wnd_addUser;
+        wnd_addUser = $("#wnd_addUser").kendoWindow({
+            title: "Data Karyawan",
+            width: "80%",
+            height: "80%",
+            modal: true,
+            visible: false,
+            draggable: true,
+            actions: [
+                "Minimize",
+                "Close"
+            ],
+            pinned: true
+        }).data("kendoWindow");
+        
+
+        function showPopup() {
+            wnd_addUser.center().open();
+            loadRecipient();
+        }
+        
+
+        function loadRecipient() {
+            var grid = $("#gridUser").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/TPermohonanApd/AjaxReadEmployee",
+                            contentType: "application/json",
+                            type: "POST",
+                        },
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        }
+                    },
+                    pageSize: 15,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        model: {
+                            id: "Nrp",
+                            fields: {
+                                Nrp: { type: "string" },
+                                id_category: { type: "number" },
+                                category: { type: "string" },
+                                desc: { type: "string" },
+                                Nama: { type: "string" },
+                                Jabatan: { type: "string" },
+                                Departemen: { type: "string" },
+                                PayGroup: { type: "string" },
+                                Company: { type: "string" }
+                            }
+                        }
+                    }
+                },
+                @* height: 500, *@
+                filterable: true,
+                sortable: true,
+                pageable: true,
+                resizable: true,
+                editable: "popup",
+                pageable: {
+                    refresh: true,
+                    buttonCount: 10,
+                    input: true,
+                    pageSizes: [10, 20, 50, 100, 1000, 100000],
+                    info: true,
+                    messages: {
+                    }
+                },
+                columns: [
+                    {
+                        title: 'Action', width: 100,
+                        command: [
+                            { click: SelectEmployee, text: 'Select' }
+                        ]
+                    }, {
+                        field: "Nrp", title: "NRP", width: "100px"
+                    }, {
+                        field: "Nama", title: "Nama", width: "200px"
+                    }, {
+                        field: "Jabatan", title: "Jabatan", width: "200px"
+                    }, {
+                        field: "Departemen", title: "Departemen", width: "200px"
+                    },{
+                        field: "PayGroup", title: "Group Company", width: "200px"
+                    }
+                ],
+
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                },
+
+                dataBound: function (e) {
+                    var grid = $('#grid');
+                    var ds = e.sender._data;
+                }   
+            });
+        }
+
+
+        function SelectEmployee(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+
+            wnd_addUser.close();
+            $("#nrp").val(dataItem.Nrp);
+            $("#employee_name").val(dataItem.Nama);
+            $("#jabatan").val(dataItem.Jabatan);
+            $("#dept").val(dataItem.Departemen);
+            $("#paygroup").val(dataItem.PayGroup);
+            $("#category").val(dataItem.category);
+            $("#id_category").val(dataItem.id_category);
+
+            console.log($("#id_category").val());
+
+            $('#btn_nrp').prop('disabled', false);
+        }
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////
+
+
+        var wnd_searchApd;
+            wnd_searchApd = $("#wnd_searchApd").kendoWindow({
+                title: "Data APD",
+                width: "80%",
+                height: "80%",
+                modal: true,
+                visible: false,
+                draggable: true,
+                actions: [
+                    "Minimize",
+                    "Close"
+                ],
+                pinned: true
+            }).data("kendoWindow");
+
+
+        function showPopupApd() {
+            wnd_searchApd.center().open();
+            loadApd();
+        }
+
+
+        function loadApd() {
+            var grid = $("#gridApd").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/TPermohonanApd/AjaxReadApd",
+                            contentType: "application/json",
+                            type: "POST",
+                            cache: false
+                        },
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        }
+                    },
+                    pageSize: 15,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        total: "Total"
+                    }
+                },
+                height: "480px",
+                filterable: {
+                    extra: false,
+                    operators: {
+                        string: { contains: "Contains" }
+                    }
+                },
+                sortable: true,
+                pageable: true,
+                editable: "popup",
+                pageable: {
+                    refresh: true,
+                    buttonCount: 10,
+                    input: true,
+                    pageSizes: [10, 20, 50, 100, 1000, 100000],
+                    info: true,
+                    messages: {
+                    }
+                },
+                columns: [
+                    {
+                        title: 'Action', width: 100,
+                        command: [
+                            { click: SelectApd, text: 'Select' }
+                        ]
+                    }, {
+                        field: "name_apd", title: "APD NAME", width: "100px"
+                    }, {
+                        field: "code_apd", title: "APD CODE", width: "200px"
+                    }, {
+                        field: "harga", title: "HARGA", width: "100px"
+                    }, {
+                        field: "desc", title: "DESCRIPTION", width: "200px"
+                    }
+                ],
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                }
+            });
+        }
+
+        function SelectApd(e) {
+            e.preventDefault();
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+
+            wnd_searchApd.close();
+            $("#name_apd").val(dataItem.name_apd);
+            $("#id_apd").val(dataItem.id_apd);
+            $("#code_apd").val(dataItem.code_apd);
+            $("#harga").val(dataItem.harga);
+            $("#total_harga").val(0);
+            
+            $('#btn_checkApd').prop('disabled', false);
+        }
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //Calculate
+        $("#btn_calculate").click(function() {
+            let iHarga = $("#harga").val();
+            let iKursDollar = $("#kurs_dollar").val();
+            let iLifeTimeMonth = $("#lifetime_month").val();
+            let iMasaPakai = $("#masa_pakai").val();
+            let iTotalHarga = iHarga * iKursDollar;
+            
+            $("#total_harga").val(iTotalHarga);
+            let iHargaPerBulan = Math.round(iTotalHarga / iLifeTimeMonth);
+
+            if(iMasaPakai > iLifeTimeMonth){
+                $("#hargaPerBulan").val(iHargaPerBulan);
+                $("#potongan").val(formatRupiah(0));
+                $("#beban_potongan").val(0);
+            }else{
+                if(iMasaPakai != 0){
+                    $("#hargaPerBulan").val(iHargaPerBulan);
+                    $("#potongan").val(formatRupiah((iLifeTimeMonth - iMasaPakai) * iHargaPerBulan));
+                    $("#beban_potongan").val((iLifeTimeMonth - iMasaPakai) * iHargaPerBulan);
+                }
+            }           
+        })
+
+        function formatRupiah(angka) {
+            var reverse = angka.toString().split('').reverse().join(''),
+                ribuan = reverse.match(/\d{1,3}/g);
+            ribuan = ribuan.join('.').split('').reverse().join('');
+            return 'Rp ' + ribuan;
+        }
+
+///////////////////////////////////////////////////////////////////////////////////////////////////
+
+        //Submit
+        $("#btn_submit").click(function() {
+            let i_cls_data = {
+                "id_apd": $("#id_apd").val(),
+                "harga": $("#harga").val(),
+                "kurs_dollar": $("#kurs_dollar").val(),
+                "beban_potongan": $("#beban_potongan").val(),
+                "nrp": $("#nrp").val(),
+                "employee_name": $("#employee_name").val(),
+                "id_category": $("#id_category").val(),
+                "size": getSelected("size"),
+                "color": getSelected("color"),
+                "keterangan": getSelected("keterangan"),
+                "desc": $("#desc").val(),
+                "date": $("#date").val(),
+                "lifetime_month": $("#lifetime_month").val(),
+                "masa_pakai": $("#masa_pakai").val()
+            }
+
+
+            $.ajax({
+                url: $("#urlPath").val() + "/TPermohonanApd/AjaxInsert",
+                type: "POST",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify(i_cls_data),
+                success: function (data) {
+                    if (data.status) {
+                        Swal.fire("Success!", data.message, "success");
+                        setTimeout(function() {
+                            location.reload();
+                        }, 2000);
+                    } else {
+                        Swal.fire("Error!", data.message, "error");
+                    }
+                }
+            });
+
+        })
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////
+
+
+        $("#btn_checkApd").click(function() {
+            $("#hargaPerBulan").val('');
+            $("#potongan").val('');
+            $("#beban_potongan").val('');
+
+            let i_cls_data = {
+                "nrp": $("#nrp").val(),
+                "id_apd": $("#id_apd").val()
+            };
+
+            $.ajax({
+                type: "POST",
+                dataType: "json",
+                contentType: "application/json",
+                url: $("#urlPath").val() + "/TPermohonanApd/AjaxCheckApdUser",
+                data: JSON.stringify(i_cls_data),
+                success: function (response) {
+                        $("#note").empty();
+                        if(response.data == null){
+                            Swal.fire("APD User tidak ditemukan di Database!", response.remark, "error");
+                            $('#btn_submit').prop('disabled', false); 
+                        }else{
+                            if(response.data.is_expired == 1){
+                                Swal.fire("APD Sudah habis masa waktu pakai Berdasarkan Internal Memo!", response.remark, "info");
+                                $("#masa_pakai").val(response.data.masa_pakai);
+                                $("#lifetime_month").val(response.data.lifetime_month); 
+                                $('#btn_submit').prop('disabled', false);
+                                $("#note").append("<p class=''>APD Sudah habis masa waktu pakai Berdasarkan Internal Memo!</p></p>")
+                            }else{
+                                $("#masa_pakai").val(response.data.masa_pakai);
+                                $("#lifetime_month").val(response.data.lifetime_month);
+                                Swal.fire("APD masih dalam Masa Waktu pakai!", response.remark, "error");
+                                $("#note").append("<p class='text-danger'>APD masih dalam Masa Waktu pakai!</p><p>Pemakaian : <b>"+ response.data.masa_pakai +"</b> Bulan</p><p class=''>Berakhir Tanggal :  <b>"+ dateFormat(response.data.expired_date) +
+                                    "</b></p><p class='fs-5'>Apakah ingin Potong Gaji ?</p>" + 
+                                    "<div>" + 
+                                        "<input type='radio' class='form-check-input form-check-inline' id='yes' name='confirm' onclick='confirm(1)' value='1'><label for='yes'>Yes</label>" + 
+                                    "</div>" + 
+                                    "<div>" + 
+                                        "<input type='radio' class='form-check-input form-check-inline' id='no' name='confirm' onclick='confirm(0)' value='0'><label for='no'>No</label>" + 
+                                    "</div>");
+                            }
+
+                        }
+
+                }
+            });
+
+        });
+
+
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+        function getSelected(params) {
+            var iRadios = document.getElementsByName(params);
+
+            for (var i = 0; i < iRadios.length; i++) {
+                if (iRadios[i].checked) {
+                    return iRadios[i].value;
+                }
+            }
+            return null; // mengembalikan null jika tidak ada yang dipilih.
+        }
+
+
+        function confirm(param) {
+            if(param == 1){
+                $('#btn_submit').prop('disabled', false);
+            }else{
+                $('#btn_submit').prop('disabled', true);
+            }
+        } 
+
+
+        function dateFormat(param) {
+            // Tanggal dari SQL Server
+            var tanggalDariSqlServer = param;
+
+            // Membuat objek Date dari string SQL Server
+            var tanggalObjek = new Date(tanggalDariSqlServer);
+
+            // Mendapatkan informasi tanggal, bulan, dan tahun
+            var tanggal = tanggalObjek.getDate();
+            var bulan = tanggalObjek.getMonth() + 1; // Perhatikan bahwa bulan dimulai dari 0, sehingga perlu ditambah 1
+            var tahun = tanggalObjek.getFullYear();
+
+            // Formatting tanggal, bulan, dan tahun dengan memastikan dua digit
+            tanggal = (tanggal < 10 ? '0' : '') + tanggal;
+            bulan = (bulan < 10 ? '0' : '') + bulan;
+
+            // Menggabungkan untuk mendapatkan format yang diinginkan
+            var hasilFormat = tanggal + '-' + bulan + '-' + tahun;
+
+            return hasilFormat; // Output: "dd-11-2026"
+        }
+        
+
+
+
+    </script>
+
+
+}
+

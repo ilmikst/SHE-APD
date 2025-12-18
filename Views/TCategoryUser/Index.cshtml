@@ -1,0 +1,180 @@
+﻿@{
+    ViewData["Title"] = "CATEGORY USER";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "CATEGORY USER";
+}
+
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="sessName" name="sessName" value="@ViewBag.nama" />
+
+<div class="row">
+    <div class="col-lg-9">
+        <div class="card">
+            <div class="card-body">
+                <div id="grid">
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            loadGrid();
+        });
+
+        function loadGrid() {
+            $("#grid").empty();
+            var existingGrid = $('#grid').data('kendoGrid');
+            if (existingGrid) {
+                existingGrid.destroy();
+            }
+
+            grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/TCategoryUser/AjaxRead",
+                            contentType: "application/json",
+                            type: "POST",
+                        },
+                        update: {
+                            url: $("#urlPath").val() + "/TCategoryUser/AjaxUpdate",
+                            contentType: "application/json",
+                            type: "POST",
+                            complete: function (e) {
+                                if (e.responseJSON.status) {
+                                    Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                }
+                                $("#grid").data("kendoGrid").dataSource.read();
+                            }
+                        }, 
+                        parameterMap: function (data, operation) {
+                            if (operation != "read") {
+                                data.id_category = $("#ddl_category").val();
+                            }
+                            return kendo.stringify(data)
+                        } 
+                    },
+                    pageSize: 15,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        model: {
+                            id: "Nrp",
+                            fields: {
+                                Nrp: { type: "string", editable: false },
+                                id_category: { type: "number" },
+                                category: { type: "string" },
+                                desc: { type: "string" },
+                                Nama: { type: "string", editable: false },
+                                Jabatan: { type: "string", editable: false },
+                                Departemen: { type: "string", editable: false },
+                                PayGroup: { type: "string" },
+                                Company: { type: "string" }
+                            }
+                        }
+                    }
+                },
+                filterable: true,
+                sortable: true,
+                pageable: true,
+                resizable: true,
+                editable: "inline",
+                pageable: {
+                    refresh: true,
+                    buttonCount: 10,
+                    input: true,
+                    pageSizes: [10, 20, 50, 100, 1000, 100000],
+                    info: true,
+                    messages: {
+                    }
+                },
+                @* toolbar: ["create"], *@
+                columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "25px"
+                    },
+                    {
+                        title: 'Action', width: "90px", command: ["edit"]
+                    },
+                    { field: 'Nrp', title: 'NRP', width: "80px"},
+                    { field: 'Nama', title: 'NAMA', width: "80px" },
+                    { field: 'Jabatan', title: 'JABATAN', width: "80px" },
+                    { field: 'Departemen', title: 'DEPARTEMEN', width: "80px" },
+                    { field: 'id_category', title: 'CATEGORY', width: "100px", editor: dropDownCategory, 
+                        template: function(e){
+                            if (e.category == null) {
+                                return "";
+                            } else{
+                                return e.category;
+                            }
+                        } 
+                    },
+                    { field: 'category', width: "100px", hidden: true }
+                ],
+
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                },
+
+                dataBound: function (e) {
+                    var grid = $('#grid');
+                    var ds = e.sender._data;
+                }   
+            });
+        }
+
+
+
+
+
+
+        function dropDownCategory(container, options){
+        $('<input id="ddl_category" required data-text-field="category" data-value-field="id_category" data-bind="value:' + options.field + '"/>')
+                .appendTo(container).kendoDropDownList({
+                    dataTextField: "category",
+                    dataValueField: "id_category",
+                    optionLabel: "Pilih...",
+                    filter: "contains",
+                    dataSource: {
+                        type: "json",
+                        transport: {
+                            read: {
+                                url: $("#urlPath").val() + "/TCategoryUser/GetDDCategory",
+                                contentType: "application/json",
+                                type: "get",
+                                cache: false,
+                                complete: function (data) { }
+                            }
+                        },
+                        schema: {
+                            data: "data",
+                            total: "total"
+                        }
+                    },
+                    select: function (e) {
+                        var dataItem = this.dataItem(e.item.index() + 1);
+                        $("input[name='id_category']").val(dataItem.id_category);
+                        $("input[name='id_category']").change();
+                        $("input[name='category']").val(dataItem.category);
+                        $("input[name='category']").change();
+                    }
+                }).data("kendoDropDownList");
+        }
+
+
+
+
+
+    </script>
+}

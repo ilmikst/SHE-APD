@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Dashboard";
+}
+
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="sessName" name="sessName" value="@ViewBag.nama" />
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <h5>Welcome, @ViewBag.nama!</h5>
+
+                <div class="row">
+                    <div class="col text-center mt-3">
+                        <img src="/assets/images/maintenance.png" class="img-fluid" width="1000">
+                    </div>
+                </div>
+
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+        });
+    </script>
+}

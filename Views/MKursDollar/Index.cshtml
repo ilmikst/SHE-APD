@@ -1,0 +1,68 @@
+﻿@{
+    ViewData["Title"] = "KURS $DOLLAR";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "$KURS DOLLAR";
+}
+
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="sessName" name="sessName" value="@ViewBag.nama" />
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3 row">
+                    <div class="col-md-8 input-group">
+                        <label for="kurs" class="col-md-1 col-form-label"><h4>$1 =</h4></label>
+                        <input type="number" class="form-control" value="@ViewBag.data.kurs" type="text" id="kurs">
+                        <input type="hidden" id="id_kurs_dollar" value="@ViewBag.data.id_kurs_dollar" />
+                        <button class="btn btn-primary" type="button" id="btn_kurs"><i class="fa fa-pen"></i></button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="text-end">
+                        <p class="fst-italic">Last modified : @ViewBag.data.modified_date</p>
+                    </div>
+                </div>
+                <div id="grid"></div>
+
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+
+
+@section Scripts{
+
+    <script>
+
+        $(document).ready(function () {
+            
+            $('#btn_kurs').click(function() {
+                let i_cls_data = {
+                    id_kurs_dollar: $('#id_kurs_dollar').val(),
+                    kurs: $('#kurs').val()
+                };
+
+                $.ajax({
+                    type: "POST",
+                    dataType: "json",
+                    contentType: "application/json",
+                    url: $("#urlPath").val() + "/MKursDollar/AjaxUpdate",
+                    data: JSON.stringify(i_cls_data),
+                        success: function (response) {
+                            Swal.fire("Success!", response.remark, "success");
+                        }
+                });
+            });
+
+        });
+
+    </script>
+
+}

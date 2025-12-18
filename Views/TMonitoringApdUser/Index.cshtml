@@ -1,0 +1,158 @@
+﻿@{
+    ViewData["Title"] = "Monitoring APD User";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Monitoring APD User";
+}
+
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="sessName" name="sessName" value="@ViewBag.nama" />
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                
+                <div id="grid"></div>
+
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+@section Scripts{
+    <script>
+        
+        $(document).ready(function () {
+            loadGrid();
+        });
+
+        function loadGrid() {
+            $("#grid").empty();
+            var existingGrid = $('#grid').data('kendoGrid');
+            if (existingGrid) {
+                existingGrid.destroy();
+            }
+
+            grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/TMonitoringApdUser/AjaxRead",
+                            contentType: "application/json",
+                            type: "POST",
+                        },
+                        update: {
+                            url: $("#urlPath").val() + "/TMonitoringApdUser/AjaxUpdate",
+                            contentType: "application/json",
+                            type: "POST",
+                            complete: function (e) {
+                                if (e.responseJSON.status) {
+                                    Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                }
+                                $("#grid").data("kendoGrid").dataSource.read();
+                            }
+                        },
+                        @* destroy: {
+                            url: $("#urlPath").val() + "/TMonitoringApdUser/AjaxDelete",
+                            contentType: "application/json",
+                            type: "POST",
+                            complete: function (e) {
+                                if (e.responseJSON.status) {
+                                    Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                }
+                                $("#grid").data("kendoGrid").dataSource.read();
+                            }
+                        },  *@
+
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        } 
+                    },
+                    pageSize: 15,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        model: {
+                            id: "id",
+                            fields: {
+                                pid: { type: "string" },
+                                nrp: { type: "string" },
+                                employee_name: { type: "string" },
+                                id_apd: { type: "number" },
+                                name_apd: { type: "string" },
+                                code_apd: { type: "string" },
+                                id_category: { type: "number" },
+                                category: { type: "string" },
+                                harga: { type: "number" },
+                                kurs_dollar: { type: "number" },
+                                size: { type: "string" },
+                                color: { type: "string" },
+                                keterangan: { type: "string" },
+                                desc: { type: "string" },
+                                date: { type: "date" },
+                                lifetime_month: { type: "number" },
+                                expired_date: { type: "date" },
+                                is_expired: { type: "number" },
+                                masa_pakai: { type: "number" },
+                                is_delete: { type: "number" }
+                            }
+                        }
+                    }
+                },
+                @* height: 500, *@
+                filterable: true,
+                sortable: true,
+                pageable: true,
+                resizable: true,
+                editable: "inline",
+                pageable: {
+                    refresh: true,
+                    buttonCount: 10,
+                    input: true,
+                    pageSizes: [10, 20, 50, 100, 1000, 100000],
+                    info: true,
+                    messages: {
+                    }
+                },
+                @* toolbar: ["create"], *@
+                columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "25px"
+                    },
+                    { field: 'nrp', title: 'NRP', width: "80px" },
+                    { field: 'employee_name', title: 'NAME', width: "80px" },
+                    { field: 'name_apd', title: 'APD NAME', width: "80px" },
+                    { field: 'code_apd', title: 'APD CODE', width: "80px" },
+                    { field: 'category', title: 'CATEGORY', width: "80px" },
+                    { field: 'keterangan', title: 'KETERANGAN', width: "80px" },
+                    { field: 'date', title: 'DATE', width: "80px", format : "{0:yyyy-MM-dd}" },
+                    { field: 'lifetime_month', title: 'LIFETIME MONTH', width: "80px" },
+                    { field: 'masa_pakai', title: 'MASA PAKAI', width: "80px" },
+                    { field: 'expired_date', title: 'EXPIRED DATE', width: "80px", format : "{0:yyyy-MM-dd}" }
+                ],
+
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                },
+
+                dataBound: function (e) {
+                    var grid = $('#grid');
+                    var ds = e.sender._data;
+                }   
+            });
+        }
+
+
+    </script>
+}

@@ -1,0 +1,200 @@
+﻿@{
+    ViewData["Title"] = "Lifetime APD";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Lifetime APD";
+}
+
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+<input type="hidden" id="sessName" name="sessName" value="@ViewBag.nama" />
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                
+                <div id="grid">
+
+                </div>
+
+                <div class="row mt-5">
+                    <form>
+                        <div class="mb-3 col-5">
+                            <label for="exampleInputEmail1" class="form-label">APD</label>
+                            <select class="form-select" name="apd" id="id_apd">
+                                @foreach (var apd in ViewBag.apd)
+                                {
+                                    <option value="@apd.id_apd">@apd.name_apd</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3 col-3">
+                            <label for="category" class="form-label">CATEGORY</label>
+                            <select class="form-select" name="category" id="id_category">
+                                @foreach (var category in ViewBag.category)
+                                {
+                                    <option value="@category.id_category">@category.category</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3 col-3">
+                            <label for="lifetime_month" class="form-label">LIFETIME MONTH</label>
+                            <input type="number" class="form-control" name="lifetime_month" id="lifetime_month">
+                        </div>
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-primary" id="btn_submit">Submit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+
+
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            loadGrid();
+        });
+
+
+        function loadGrid() {
+            $("#grid").empty();
+            var existingGrid = $('#grid').data('kendoGrid');
+            if (existingGrid) {
+                existingGrid.destroy();
+            }
+
+            grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/TLifetimeApd/AjaxRead",
+                            contentType: "application/json",
+                            type: "POST",
+                        },
+                        update: {
+                            url: $("#urlPath").val() + "/TLifetimeApd/AjaxUpdate",
+                            contentType: "application/json",
+                            type: "POST",
+                            complete: function (e) {
+                                if (e.responseJSON.status) {
+                                    Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                }
+                                $("#grid").data("kendoGrid").dataSource.read();
+                            }
+                        },
+                        @* destroy: {
+                            url: $("#urlPath").val() + "/TLifetimeApd/AjaxDelete",
+                            contentType: "application/json",
+                            type: "POST",
+                            complete: function (e) {
+                                if (e.responseJSON.status) {
+                                    Swal.fire("Success!", e.responseJSON.remarks, "success");
+                                } else {
+                                    Swal.fire("Error!", e.responseJSON.remarks, "error");
+                                }
+                                $("#grid").data("kendoGrid").dataSource.read();
+                            }
+                        },  *@
+
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        } 
+                    },
+                    pageSize: 15,
+                    serverPaging: true,
+                    serverFiltering: true,
+                    serverSorting: true,
+                    schema: {
+                        data: "Data",
+                        model: {
+                            id: "id",
+                            fields: {
+                                id: { type: "number" },
+                                name_apd: { type: "string", editable: false },
+                                category: { type: "string", editable: false },
+                                lifetime_month: { type: "number" }
+                            }
+                        }
+                    }
+                },
+                @* height: 500, *@
+                filterable: true,
+                sortable: true,
+                pageable: true,
+                resizable: true,
+                editable: "inline",
+                pageable: {
+                    refresh: true,
+                    buttonCount: 10,
+                    input: true,
+                    pageSizes: [10, 20, 50, 100, 1000, 100000],
+                    info: true,
+                    messages: {
+                    }
+                },
+                @* toolbar: ["create"], *@
+                columns: [
+                    {
+                        template: "#=++rowNo#", title: "No. ", width: "25px"
+                    },
+                    {
+                        title: 'Action', width: "120px", command: ["edit"]
+                    },
+                    { field: 'name_apd', title: 'APD', width: "80px" },
+                    { field: 'lifetime_month', title: 'LIFETIME MONTH', width: "80px" },
+                    { field: 'category', title: 'CATEGORY', width: "80px" }
+                ],
+
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                },
+
+                dataBound: function (e) {
+                    var grid = $('#grid');
+                    var ds = e.sender._data;
+                }   
+            });
+        }
+
+
+
+
+        $("#btn_submit").click(function() {
+            let i_cls_data = {
+                    "id_apd": $("#id_apd").val(),
+                    "lifetime_month": $("#lifetime_month").val(),
+                    "id_category": $("#id_category").val()
+            };
+
+            $.ajax({
+                url: $("#urlPath").val() + "/TLifetimeApd/AjaxInsert",
+                type: "POST",
+                dataType: "json",
+                contentType: "application/json",
+                data: JSON.stringify(i_cls_data),
+                success: function (data) {
+                    if (data.status) {
+                        Swal.fire("Success!", data.message, "success");
+                        $("#lifetime_month").val('');
+                    } else {
+                        Swal.fire("Error!", "APD LIFETIME SUDAH ADA", "error");
+                    }
+                }
+            });
+
+        });
+
+
+    </script>
+}
+

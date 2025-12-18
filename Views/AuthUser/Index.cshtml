@@ -1,0 +1,219 @@
+@{
+    ViewData["Title"] = "Mapping Menu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.mainpage = "Mapping Menu";
+}
+<input type="hidden" id="urlPath" name="urlPath" value="@ViewBag.pathParent" />
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3 row">
+                    <label for="nrpId" class="col-md-2 col-form-label">Group</label>
+                    <div class="col-md-2">
+                        <input type="text" id="txtGrp" name="txtGrp" />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" id="btnView" class="btn btn-primary">View</button>
+                    </div>
+                </div>
+                <div id="grid"></div>
+                <div class="row text-center mt-2">
+                    <div class="col-sm-12">
+                        <div>
+                            <button type="button" id="btnUpdate" class="btn btn-primary">Update<span
+                                    class="glyphicon glyphicon-save"></span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- end card body -->
+        </div>
+        <!-- end card -->
+    </div>
+    <!-- end col -->
+</div>
+<!-- end row -->
+
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            var GroupDataSource = new kendo.data.DataSource({
+                transport: {
+                    read: {
+                        url: $("#urlPath").val() + "/AuthUser/AjaxGroup",
+                        contentType: "application/json",
+                        type: "POST",
+                        cache: false
+                    }
+                },
+                schema: {
+                    data: "Data",
+                    total: "Total"
+                }
+            });
+
+            var GroupDataSource = $("#txtGrp").kendoDropDownList({
+                dataTextField: "deskripsi",
+                dataValueField: "gp_id",
+                dataSource: GroupDataSource,
+                optionLabel: "Pilih Group"
+            });
+            //loadGrid(); 
+
+            $("#btnView").click(function (e) {
+                e.preventDefault();
+                var GroupID = $("#txtGrp").val();
+                loadGrid(GroupID);
+                ShowbtnUpdate();
+            });
+
+            HidebtnUpdate();
+        });
+
+        function HidebtnUpdate() {
+            $("#btnUpdate").hide();
+        }
+
+        function ShowbtnUpdate() {
+            $("#btnUpdate").show();
+        }
+
+        function loadGrid(sGPID) {
+            var rowNo = 0;
+            $("#grid").empty();
+            var grid = $("#grid").kendoGrid({
+                dataSource: {
+                    type: "json",
+                    transport: {
+                        read: {
+                            url: $("#urlPath").val() + "/AuthUser/AjaxRead?sGPID=" + sGPID,
+                            contentType: "application/json",
+                            type: "POST",
+                            cache: false,
+                        },
+                        parameterMap: function (data, operation) {
+                            return kendo.stringify(data)
+                        }
+                    },
+                    pageSize: 1000,
+                    serverPaging: true,
+                    schema: {
+                        data: "Data",
+                        total: "Total",
+                        model: {
+                            id: "primer",
+                            fields: {
+                                primer: { type: "int", filterable: true, sortable: true, editable: true },
+                            }
+                        }
+                    }
+                },
+                resizable: true,
+                //filterable: true,
+                pageable: true,
+                height: 400,
+                editable: "inline",
+                columns: [
+                    {
+                        title: "No",
+                        width: "50px",
+                        template: "#= ++rowNo #",
+                        filterable: false
+                    }, {
+                        field: "Is Allow",
+                        width: "70px",
+                        template: "<input  id=\"allow\" type=\"checkbox\" #= ischeck ?\"checked\":\"\" #  />",
+                    },
+                    { field: "menu", title: "Menu", template: "#= menu #" },
+                    {
+                        title: "Add",
+                        field: "a",
+                        width: "70px",
+                        template: "<input id=\"add\" type=\"checkbox\" #= a == true ?\"checked\":\"\" #  />",
+                    }, {
+                        title: "Delete",
+                        field: "d",
+                        width: "70px",
+                        template: "<input id=\"delete\" type=\"checkbox\" #= d == true ?\"checked\":\"\" #  />",
+                    }, {
+                        title: "Edit",
+                        title: "Edit",
+                        field: "e",
+                        width: "70px",
+                        template: "<input id=\"edit\" type=\"checkbox\" #= e == true ?\"checked\":\"\" #  />",
+                    }, {
+                        title: "Read",
+                        field: "r",
+                        width: "70px",
+                        template: "<input id=\"read\" type=\"checkbox\" #= r == true ?\"checked\":\"\" #  />",
+                    },
+                ],
+                dataBinding: function () {
+                    window.rowNo = (this.dataSource.page() - 1) * this.dataSource.pageSize();
+                }
+            });
+        }
+
+        $("#btnUpdate").click(function () {
+
+            var arr_obj = []
+            var grid = $("#grid").data("kendoGrid");
+            var totalchecked = $("[id='allow']:checked").length;
+
+            if (totalchecked <= 0) {
+                Swal.fire("Error!", "Belum ada data yang di pilih !", "error");
+            } else {
+                var i_inc = 0;
+                var param = "";
+
+                $("#grid tbody tr").each(function () {
+                    var isChek = $('td input[id=allow]', this).is(':checked').toString(),
+                        isAdd = $('td input[id=add]', this).is(':checked'),
+                        isDelete = $('td input[id=delete]', this).is(':checked'),
+                        isEdit = $('td input[id=edit]', this).is(':checked'),
+                        isRead = $('td input[id=read]', this).is(':checked');
+                    var iIsChek, iIsAdd, iIsDelete, iIsEdit, iIsRead;
+                    var data = $("#grid").data().kendoGrid.dataSource.data();
+                    var rows = data[i_inc];
+
+                    if (isChek == "True" || isChek == "true") {
+                        iIsChek = 1;
+                    } else {
+                        iIsChek = 0;
+                    }
+
+                    var i_cls_data = {
+                        primer: rows.primer,
+                        gp_id: rows.gp_id,
+                        ischek: isChek,
+                        a: isAdd,
+                        d: isDelete,
+                        e: isEdit,
+                        r: isRead
+                    }
+                    arr_obj.push(i_cls_data);
+
+                    i_inc++;
+                });
+
+                $.ajax({
+                    type: "POST",
+                    dataType: "json",
+                    contentType: "application/json",
+                    url: $("#urlPath").val() + "/AuthUser/AjaxUpdateCheckBox",
+                    data: JSON.stringify(arr_obj),
+                    success: function (response) {
+                        Swal.fire("Success!", response.remark, "success");
+                        $("#grid").data("kendoGrid").dataSource.read()
+                    },
+
+                    error: function (jqXHR, textStatus, errorThrown) {
+
+                    }
+                });
+            }
+        });
+    </script>
+}
